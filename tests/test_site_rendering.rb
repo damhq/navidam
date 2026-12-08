@@ -24,7 +24,11 @@ assert(main, "Example page has no main content")
   assert(main.match?(/<h[12]\b[^>]*\bid="#{Regexp.escape(id)}"/), "Example page is missing heading #{id}")
 end
 assert(main.include?("STOC is a standardized count protocol"), "Example page is missing data content")
-assert(main.match?(/<div class="references-section">\s*<ol class="bibliography">\s*<li>/),
+reference_headings = main.scan(%r{<h[1-6]\b[^>]*>(.*?)</h[1-6]>}m).flatten
+                         .count { |heading| heading.gsub(/<[^>]+>/, "").strip == "References" }
+assert(reference_headings == 1, "Example page should have exactly one References heading")
+assert(main.scan('<ol class="bibliography">').size == 1, "Example page should have exactly one bibliography")
+assert(main.match?(%r{<div class="references-section">\s*<h2\b[^>]*\bid="references"[^>]*>.*?</h2>\s*<ol class="bibliography">\s*<li>}m),
        "Example page is missing its bibliography")
 
 criterion = File.read(File.join(site_dir, "tslength.html"))
