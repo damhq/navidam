@@ -16,15 +16,16 @@ categories:
 1. TOC
 {:toc}
 
-
-{: .note}
->Biospace25 presentation introducing the study context and first results available on [HAL](https://hal.science/hal-04947333).
-
-Observed biodiversity changes can be hard to attribute to their pressures since they are often highly entangled and barely measured.
-
 *In this [example]({{ site.baseurl }}/examples) page, we showcase how **NaviDAM** can be used to guide method selection (with the [filtering motor]({{ site.baseurl }}/#user-input)) after introducing the [**data**]({{ site.baseurl }}/data) & [**objectives**]({{ site.baseurl }}/objective).*
 {: .fs-6 .fw-300 }
 
+{: .highlight-title}
+> Status
+>
+> This exemple page was written with NaviDAM [release 2.1](https://zenodo.org/records/23396723){:target="_blank"}. In next releases, method assessments can be added or updated, resulting in different candidate methods suggested by the filtering tool.
+
+{: .note}
+>Biospace25 presentation introducing the study context and first results available on [HAL](https://hal.science/hal-04947333){:target="_blank"}.
 
 # Data
 
@@ -133,26 +134,30 @@ The objective now is to find a suitable detection method for identifying abrupt 
 
 On the <a href="{{ site.baseurl }}/" target="_blank" rel="noopener noreferrer">home</a> page, we reach the <a href="{{ site.baseurl }}/#user-input" target="_blank" rel="noopener noreferrer">User input invite</a> to evaluate the task needs:
 
-- We start by choosing the objective `Detection`:
+- We start by selecting the **Change detection** objective, after which the subsequent criteria are adapted accordingly. Next, here are justifications for our choices:
 
 <a id="data-det"></a>
 <div style="text-align:center;">
       <figure style="display:inline-block; border:2px solid #bdbdbd; padding:0.6rem; border-radius:6px; background:#ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
-    <img src="{{ site.baseurl }}/assets/images/obj-data.png" style="width:85%; display:block; margin:0 auto;" />
+    <img src="{{ site.baseurl }}/assets/images/detect_objective_datacompat_8dec26.png" style="width:85%; display:block; margin:0 auto;" />
     <figcaption style="text-align:center; font-size:normal; padding-top:0.4rem;">
       <a id="fig6"></a>
-      <a href="#fig6"><strong>Figure 8</strong></a>: <em>Detection</em> user input | Objective and data options.
+      <a href="#fig6"><strong>Figure 8</strong></a>: <em>Change detection</em> User input | Change detection objective, estimand and data options suited to our case study.
     </figcaption  >
   </figure>
 </div>
 
-- And now describe our data:
-  - **Type:** We have `Panel data`, i.e. time-series for different samples (here the STOC observation squares).
-  - **Time-series length:** We have 26 time steps, so `≥ 10` and `< 100`.
-  - **Handles few samples:** `No need`, we have thousands of points.
-  - **Scalable to big data:** `No need` idem. Even if we scale up the study to other monitoring programs, the relative scarcity of standardized data doesn't require big data approaches.
-  - **Handles missing data:** `Simple corrections feasible` even if we have complete time-series here, we prefer imposing this condition in case remote sensing data would be missing when upscaling the study.
-  - **RS-data proven:** `At least few RS applications exist` no special need to rely on a estbalished method with RS data (land cover here), few applications would be enough.
+
+Outcome:
+- **Estimand:** For change detection, two estimands are relevant: Trend, or Abrupt change which is preferred regarding our study design and objective. 
+
+Data compatibility:
+- **Type:** We have `Panel data`, i.e. time-series for different samples (here the STOC observation squares).
+- **Time-series length:** We have 26 time steps, so `≥ 10` and `< 100`.
+- **Handles few samples:** `No need`, we have thousands of points.
+- **Scalable to big data:** `No need` idem. Even if we scale up the study to other monitoring programs, the relative scarcity of standardized data doesn't require big data approaches.
+- **Handles missing data:** `Simple corrections feasible` even if we have complete time-series here, we prefer imposing this condition in case remote sensing data would be missing when upscaling the study.
+- **RS-data proven:** `At least few RS applications exist` no special need to rely on a estbalished method with RS data (land cover here), few applications would be enough.
 
 
 <p>&nbsp;</p>
@@ -161,7 +166,7 @@ On the <a href="{{ site.baseurl }}/" target="_blank" rel="noopener noreferrer">h
     <img src="{{ site.baseurl }}/assets/images/model_props.png" style="width:85%; display:block; margin:0 auto;" />
     <figcaption style="text-align:center; font-size:normal; padding-top:0.4rem;">
       <a id="fig7"></a>
-      <a href="#fig7"><strong>Figure 9</strong></a>: <em>Detection</em> user input | Model properties.
+      <a href="#fig7"><strong>Figure 9</strong></a>: <em>Change detection</em> user input | Model properties.
     </figcaption  >
   </figure>
 </div>
@@ -179,7 +184,7 @@ On the <a href="{{ site.baseurl }}/" target="_blank" rel="noopener noreferrer">h
     <img src="{{ site.baseurl }}/assets/images/packages.png" style="width:85%; display:block; margin:0 auto;" />
     <figcaption style="text-align:center; font-size:normal; padding-top:0.4rem;">
       <a id="fig8"></a>
-      <a href="#fig8"><strong>Figure 10</strong></a>: <em>Detection</em> user input | Implementation.
+      <a href="#fig8"><strong>Figure 10</strong></a>: <em>Change detection</em> user input | Implementation.
     </figcaption  >
   </figure>
 </div>
@@ -197,7 +202,7 @@ On the <a href="{{ site.baseurl }}/" target="_blank" rel="noopener noreferrer">h
     <img src="{{ site.baseurl }}/assets/images/assumptions.png" style="width:85%; display:block; margin:0 auto;" />
     <figcaption style="text-align:center; font-size:normal; padding-top:0.4rem;">
       <a id="fig9"></a>
-      <a href="#fig9"><strong>Figure 11</strong></a>: <em>Detection</em> user input | Assumptions.
+      <a href="#fig9"><strong>Figure 11</strong></a>: <em>Change detection</em> user input | Assumptions.
     </figcaption  >
   </figure>
 </div>
@@ -215,10 +220,10 @@ On the <a href="{{ site.baseurl }}/" target="_blank" rel="noopener noreferrer">h
 <p>&nbsp;</p>
 <div style="text-align:center;">
       <figure style="display:inline-block; border:2px solid #bdbdbd; padding:0.6rem; border-radius:6px; background:#ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
-    <img src="{{ site.baseurl }}/assets/images/results.png" style="width:85%; display:block; margin:0 auto;" />
+    <img src="{{ site.baseurl }}/assets/images/results_change_detection_2.1.png" style="width:85%; display:block; margin:0 auto;" />
     <figcaption style="text-align:center; font-size:normal; padding-top:0.4rem;">
       <a id="fig10"></a>
-      <a href="#fig10"><strong>Figure 12</strong></a>: <em>Detection</em> user input | Result.
+      <a href="#fig10"><strong>Figure 12</strong></a>: <em>Change detection</em> user input | Result.
     </figcaption  >
   </figure>
 </div>
@@ -226,15 +231,16 @@ On the <a href="{{ site.baseurl }}/" target="_blank" rel="noopener noreferrer">h
 {: .highlight-title}
 > Status
 >
-> For now, only the method family [Outlier detection]({{ site.baseurl }}/contents/methods/detection/outlier-detection/) matches the specified criteria and the page hasn't been documented yet.
+> For now, only the method family [Outlier detection]({{ site.baseurl }}/contents/methods/detection/outlier-detection/) and [LandTrendr]({{ site.baseurl }}/contents/methods/detection/RS_breakpoint_detection/landtrendr/) (page documented) match the specified criteria, with three near misses.
+> 
 > To speed up NaviDAM implementation, see the [contributing]({{ site.baseurl }}/contributing) page.
 > However, this case study page already illustrates how the filtering tool can be used to find candidate methods suited to your project.
-> 
-> **Eventually, different methods will be suggested after such an exercise, and users will then be able to consult the corresponding documentation pages and jump to the relevant resources to inform their method choice.**
 
 <a id="det-applied"></a>
 
 ## Hands-on outlier detection
+
+The [outlier detection]({{ site.baseurl }}/contents/methods/detection/outlier-detection/) method was chosen for the first tests.
 
 **Abrupt changes were defined as a deviation superior to *B* standard deviation to the average annual change. It allowed detecting plots affected by sudden landscape change and at which years.**
 
@@ -387,7 +393,7 @@ As we did with the *Detection* objective, we will now go through the different c
 
 <div style="text-align:center;">
       <figure style="display:inline-block; border:2px solid #bdbdbd; padding:0.6rem; border-radius:6px; background:#ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
-    <img src="{{ site.baseurl }}/assets/images/attrib_3.png" style="width:85%; display:block; margin:0 auto;" />
+    <img src="{{ site.baseurl }}/assets/images/attrib_assumptions_8dec26.png" style="width:85%; display:block; margin:0 auto;" />
     <figcaption style="text-align:center; font-size:normal; padding-top:0.4rem;">
       <a id="fig20"></a>
       <a href="#fig20"><strong>Figure 20</strong></a>: <em>Attribution</em> user input | Assumptions.
@@ -398,8 +404,8 @@ As we did with the *Detection* objective, we will now go through the different c
 
 - Finally, the assumptions:
   - As indicated in the above box, a number of criteria are only informed with `Unsure`: It avoids filtering based on their options when the user does not want to emphasise an assumption. The opposite would be looking for a method that explicitly *relaxes* or firmly *requires* an assumption. Criteria with `Unsure` are note detailed here.
-  - **No unobserved confounders:** `Recommended / Desirable`, `No need: method relaxes assumption`. In our case study, we certainly have unobserved confounders impacting both the tested outcome and our exposure. We also have *observed* confounders like climatic variables that will be controlled for, but others are unobserved, e.g. land use intensity. We therefore need a method that can deal with such bias, hence the chosen options.
-  - **IID:** `Assumption required`, `Recommended / Desirable` - We can reasonably assume having IID samples regarding the semi-standardized sampling protocol.
+  - **No unobserved confounders:** `Recommended`. In our case study, we certainly have unobserved confounders impacting both the tested outcome and our exposure. We also have *observed* confounders like climatic variables that will be controlled for, but others are unobserved, e.g. land use intensity. We therefore need a method that can deal with such bias, hence the chosen options.
+  - **IID:** `Assumption required` - Repeated counts in the same 2 x 2 km squares over years, with spatial clustering of squares, are not IID; panel methods handle this through their structure.
 
 
 <p style="color:#008080;"><em><strong>--></strong> All criteria have been assessed or at least considered with `Unsure`, so the counter on the right turns to teal.</em></p>
@@ -408,20 +414,22 @@ As we did with the *Detection* objective, we will now go through the different c
 <p>&nbsp;</p>
 <div style="text-align:center;">
     <figure style="display:inline-block; border:2px solid #bdbdbd; padding:0.6rem; border-radius:6px; background:#ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
-    <img src="{{ site.baseurl }}/assets/images/attrib_4.png" style="width:85%; display:block; margin:0 auto;" />
+    <img src="{{ site.baseurl }}/assets/images/attrib_results_8dec26.png" style="width:85%; display:block; margin:0 auto;" />
     <figcaption style="text-align:center; font-size:normal; padding-top:0.4rem;">
       <a id="fig21"></a>
-      <a href="#fig21"><strong>Figure 21</strong></a>: <em>Attribution</em> user input | Result.
+      <a href="#fig21"><strong>Figure 21</strong></a>: <em>Attribution</em> user input | Results.
     </figcaption  >
   </figure>
 </div>
 
 {: .new-title}
-> Result
+> Results
 >
-> A set of candidate methods belonging to three different families is suggested. As for `Detection`, lots of methods have still to be assessed in order to be included in NaviDAM filtering tool and we invite interested users to look at the [contributing]({{ site.baseurl }}/contributing) page or contact.
->
-> Since Experiments are impossible in this project, we can choose between the remaining adjusted and quasi-experimental method suggestions. We choose [**synthetic controls**]({{ site.baseurl }}/contents/methods/quasi-exps/synthetic-controls/) and can now consult the associated documentation page before applying them in next section.
+> Seven candidate methods are suggested below the good practices callout block.. As for `Detection`. Since Experiments are impossible in this project, we can choose between the remaining methods.
+> 
+> Finally, twelve methods are listed in the *Near misses* expanding section: Those are methods close to satisfying the user’s criteria and worth considering: only one criteria is unmet.
+
+We choose [**synthetic controls**]({{ site.baseurl }}/contents/methods/quasi-exps/synthetic-controls/) and can now consult the associated documentation page before applying them in next section.
 
 
 
@@ -432,7 +440,7 @@ As we did with the *Detection* objective, we will now go through the different c
 - We also computed several bird community metrics (`Alpha, Beta (turnover), Shannon diversity, Pielou index`) to explore the impact of land cover changes on aggregated metrics.
 
 {: .highlight-title }
-> Status
+> Status - 08/12/26
 >
 > Several variants of synthetic controls have already been applied and results will be integrated here later.
 
@@ -446,10 +454,3 @@ We plan to further exploit {% cite reif2021 santini2017assessing %} to guide tes
 
 {: .note }
 In this example, we don't cover the significance and robustness tests independently as it could be done in the filtering tool as the page is already large. However, synthetic controls already present model-specific inherent placebo and significance tests.
-
-
-# References
-<!-- Add References section here -->
-<div class="references-section">
-  {% bibliography --cited_in_order %}
-</div>
