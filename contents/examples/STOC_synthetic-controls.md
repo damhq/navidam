@@ -22,7 +22,7 @@ categories:
 {: .highlight-title}
 > Status
 >
-> This exemple page was written with NaviDAM [release 2.1](https://zenodo.org/records/23396723){:target="_blank"}. In next releases, method assessments can be added or updated, resulting in different candidate methods suggested by the filtering tool.
+> This exemple page was written with NaviDAM [release 3.0](https://zenodo.org/records/25007975){:target="_blank"}. In next releases, method assessments can be added or updated, resulting in different candidate methods suggested by the filtering tool.
 
 {: .note}
 >Biospace25 presentation introducing the study context and first results available on [HAL](https://hal.science/hal-04947333){:target="_blank"}.
