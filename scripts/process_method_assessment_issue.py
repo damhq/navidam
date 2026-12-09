@@ -60,9 +60,8 @@ COLUMNS = [
     "Handles lag effects", "Parametric nature", "Language", "Usage",
     "Confidence in assessment",
 ]
-# Columns an issue can never overwrite; only "Assessor" may be filled if empty.
-# ("Assessment status", "AI-assisted" and "AI flag" are managed by maintainers /
-# bulk scripts, never by an issue.)
+# Identity and provenance are not assessment criteria. Assessment status is
+# updated separately when a human assessment is submitted.
 IDENTITY_COLUMNS = ["Author", "Doc status", "Reviewer", "Assessor", "Method", "Category", "Sub-category",
                     "Assessment status", "AI-assisted", "AI flag"]
 ASSESSMENT_COLUMNS = [c for c in COLUMNS if c not in IDENTITY_COLUMNS]
@@ -316,7 +315,8 @@ def main():
 
     changes = []
     if row is None:
-        rows.append(build_new_row(method_name, fields))
+        row = build_new_row(method_name, fields)
+        rows.append(row)
         status = "row-created"
     elif is_assessment_empty(row):
         fill_empty_row(row, fields)
@@ -327,7 +327,7 @@ def main():
             print(f"'{method_name}' already assessed; applying {len(changes)} suggested change(s) for review.")
             apply_changes(row, changes)
             status = "assessment-revised"
-        elif votes_changed:
+        elif votes_changed or (row.get("Assessment status") or "").strip() != "Complete":
             print(f"'{method_name}' already assessed; vote recorded, published assessment unchanged.")
             status = "vote-recorded"
         else:
@@ -335,6 +335,7 @@ def main():
             write_github_output("already-assessed-no-changes", "unchanged", method_name)
             return
 
+    row["Assessment status"] = "Complete"
     consensus.save_votes(method_name, votes)
     write_raw_tsv(header_lines, rows)
     # The cleaned data file is a build artifact regenerated from the raw TSV
