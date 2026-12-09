@@ -25,7 +25,7 @@ jobs:
           python-version: "3.x"
       - name: Install dependencies
         run: pip install pyyaml
-      - name: Collect merged PR and review information
+      - name: Collect merged PR information
         uses: actions/github-script@v8
         env:
           OUTPUT_FILE: ${{ runner.temp }}/documentation-pr.json
@@ -35,7 +35,6 @@ jobs:
             const pr = context.payload.pull_request;
             const args = { owner: context.repo.owner, repo: context.repo.repo, pull_number: pr.number };
             const files = await github.paginate(github.rest.pulls.listFiles, args);
-            const reviews = await github.paginate(github.rest.pulls.listReviews, args);
             let submitter = null;
             const generated = pr.head.repo && pr.head.repo.full_name === context.payload.repository.full_name && pr.user.type === 'Bot';
             const match = generated && /^method-doc\/issue-(\d+)$/.exec(pr.head.ref);
@@ -53,10 +52,7 @@ jobs:
               head_sha: pr.head.sha,
               base_sha: pr.base.sha,
               merge_sha: pr.merge_commit_sha,
-              files: files.map(f => ({ filename: f.filename, previous_filename: f.previous_filename, status: f.status })),
-              reviews: reviews.map(r => ({
-                login: r.user.login, type: r.user.type, state: r.state, commit_id: r.commit_id
-              }))
+              files: files.map(f => ({ filename: f.filename, previous_filename: f.previous_filename, status: f.status }))
             }));
       - name: Propose status updates
         env:
@@ -70,8 +66,8 @@ jobs:
           title: "Update documentation status after PR #${{ github.event.pull_request.number }}"
           body: |
             Updates method documentation statuses following #${{ github.event.pull_request.number }}.
-            Reviewed requires an independent human approval of the merged PR's final head.
-            Without one, the status is To review.
+            Merged pages are proposed as To review. Reviewed is only set manually by a
+            maintainer, and existing Reviewed statuses are left unchanged.
             Please check that the pages have not changed again and merge this follow-up
             to publish the updated status.
           labels: documentation
