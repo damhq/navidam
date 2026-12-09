@@ -37,4 +37,9 @@ The table below is generated automatically at each site build from the assessmen
 
 The lists below are also generated automatically at each site build.
 
-{% include contribution_lists.html %}
+{% include contribution_lists.html group="all" %}
+
+<a id="reviewed-resources"></a>
+## 13. Reviewed resources
+
+{% include contribution_lists.html group="reviewed" %}

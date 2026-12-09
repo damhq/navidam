@@ -53,15 +53,16 @@ module NaviDAM
             subcats = Set.new
             assess_complete = 0
             assess_toreview = 0
+            assess_complete_list = []
             doc_online = 0
             doc_toreview = 0
-            doc_assigned = 0
-            doc_invited = 0
+            doc_planned = 0
             doc_todo = 0
             assess_review_list = []
             doc_todo_list = []
             doc_planned_list = []
             doc_review_list = []
+            doc_reviewed_list = []
 
             data.each do |r|
               doc_status = (r[1] || "").strip
@@ -72,6 +73,7 @@ module NaviDAM
 
               if assess_status == "Complete"
                 assess_complete += 1
+                assess_complete_list << method
               else
                 # Anything not marked Complete (To review, blank, …) still needs review
                 assess_toreview += 1
@@ -81,16 +83,13 @@ module NaviDAM
               case doc_status
               when "Online", "Reviewed"
                 doc_online += 1
+                doc_reviewed_list << method if doc_status == "Reviewed"
               when "To review"
                 doc_toreview += 1
                 doc_review_list << { "method" => method, "status" => doc_status }
-              when "Assigned", "Invited"
-                doc_planned_list << { "method" => method, "status" => doc_status }
-                if doc_status == "Assigned"
-                  doc_assigned += 1
-                else
-                  doc_invited += 1
-                end
+              when "Planned"
+                doc_planned += 1
+                doc_planned_list << method
               when "No", "To do"
                 doc_todo += 1
                 doc_todo_list << { "method" => method, "status" => "To do" }
@@ -111,19 +110,19 @@ module NaviDAM
               "complete" => assess_complete,
               "toreview" => assess_toreview,
               "total" => total,
+              "complete_methods" => assess_complete_list.sort,
               "review_list" => assess_review_list.sort
             }
             coverage["doc"] = {
               "online" => doc_online,
               "toreview" => doc_toreview,
-              "assigned" => doc_assigned,
-              "invited" => doc_invited,
-              "planned" => doc_assigned + doc_invited,
+              "planned" => doc_planned,
               "todo" => doc_todo,
               "total" => total,
               "todo_list" => doc_todo_list.sort_by { |h| h["method"] },
-              "planned_list" => doc_planned_list.sort_by { |h| h["method"] },
-              "review_list" => doc_review_list.sort_by { |h| h["method"] }
+              "planned_list" => doc_planned_list.sort,
+              "review_list" => doc_review_list.sort_by { |h| h["method"] },
+              "reviewed_list" => doc_reviewed_list.sort
             }
           end
         end
@@ -142,6 +141,7 @@ module NaviDAM
           gp_counts = Hash.new(0)
           ex_counts = Hash.new(0)
           gp_status_by_name = {}
+          gp_reviewed_list = []
           gp_review_list = []
           gp_todo_list = []
           gp_planned_list = []
@@ -158,21 +158,23 @@ module NaviDAM
               gp_counts[gp_status] += 1
               gp_status_by_name[gp_name] = gp_status
               case gp_status
+              when "Reviewed"
+                gp_reviewed_list << gp_name
               when "To review"
                 gp_review_list << gp_name
               when "To do"
                 gp_todo_list << gp_name
-              when "Invited"
+              when "Planned"
                 gp_planned_list << gp_name
               end
-              unless ["Reviewed", "To review", "To do", "Invited"].include?(gp_status)
+              unless ["Reviewed", "To review", "To do", "Planned"].include?(gp_status)
                 Jekyll.logger.warn "NaviDAM coverage:", "unknown good-practice status #{gp_status.inspect} for #{gp_name}"
               end
             end
             unless ex_name.empty?
               ex_total += 1
               ex_counts[ex_status] += 1
-              unless ["Online", "Invited"].include?(ex_status)
+              unless ["Online", "Planned"].include?(ex_status)
                 Jekyll.logger.warn "NaviDAM coverage:", "unknown example status #{ex_status.inspect} for #{ex_name}"
               end
             end
@@ -180,16 +182,17 @@ module NaviDAM
           coverage["gp"] = {
             "reviewed" => gp_counts["Reviewed"],
             "toreview" => gp_counts["To review"],
-            "planned" => gp_counts["Invited"],
+            "planned" => gp_counts["Planned"],
             "todo" => gp_counts["To do"],
             "total" => gp_total,
+            "reviewed_list" => gp_reviewed_list.sort,
             "review_list" => gp_review_list.sort,
             "todo_list" => gp_todo_list.sort,
             "planned_list" => gp_planned_list.sort
           }
           coverage["ex"] = {
             "online" => ex_counts["Online"],
-            "planned" => ex_counts["Invited"],
+            "planned" => ex_counts["Planned"],
             "total" => ex_total
           }
           site.data["good_practice_status"] = gp_status_by_name

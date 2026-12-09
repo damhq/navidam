@@ -1,8 +1,8 @@
 {% assign cov = site.data.coverage %}
 
-{% if include.group == nil or include.group == "methods" %}
+{% if include.group == nil or include.group == "all" or include.group == "methods" %}
 <h3 id="method-assessment">Method assessment</h3>
-{% if include.group %}<p>See the Contributing section on <a href="{{ site.baseurl }}/contributing/#assess-method">assessment</a>.</p>{% endif %}
+{% if include.group == "methods" %}<p>See the Contributing section on <a href="{{ site.baseurl }}/contributing/#assess-method">assessment</a>.</p>{% endif %}
 
 <details class="contribution-section" id="method-assessments-to-review">
 <summary><strong>To review ({{ cov.assess.review_list | size }})</strong></summary>
@@ -19,8 +19,25 @@
 {% endif %}
 </details>
 
+{% if include.group == nil or include.group == "all" or include.group == "methods" %}
+<details class="contribution-section" id="method-assessments-complete">
+<summary><strong>Complete ({{ cov.assess.complete }})</strong></summary>
+<p>These assessments were completed manually; Complete does not imply independent review.</p>
+{% if cov.assess.complete_methods.size > 0 %}
+<ul class="contribution-list" style="font-size:0.85em;">
+{% for method in cov.assess.complete_methods %}
+{% assign pg = site.pages | where: "title", method | first %}
+  <li>{% if pg %}<a href="{{ pg.url | relative_url }}">{{ method | escape }}</a>{% else %}{{ method | escape }}{% endif %}</li>
+{% endfor %}
+</ul>
+{% else %}
+<p>No Complete method assessments yet.</p>
+{% endif %}
+</details>
+{% endif %}
+
 <h3 id="method-documentation-pages">Method documentation pages</h3>
-{% if include.group %}<p>See the Contributing section on <a href="{{ site.baseurl }}/contributing/#document-method">documentation</a>.</p>{% endif %}
+{% if include.group == "methods" %}<p>See the Contributing section on <a href="{{ site.baseurl }}/contributing/#document-method">documentation</a>.</p>{% endif %}
 
 <details class="contribution-section" id="method-documentation-to-create">
 <summary><strong>To create ({{ cov.doc.todo_list | size }})</strong></summary>
@@ -57,20 +74,37 @@
 
 {% if cov.doc.planned_list.size > 0 %}
 <ul class="contribution-list" style="font-size:0.85em;">
-{% for h in cov.doc.planned_list %}
-{% assign pg = site.pages | where: "title", h.method | first %}
-  <li>{% if pg %}<a href="{{ pg.url | relative_url }}">{{ h.method | escape }}</a>{% else %}{{ h.method | escape }}{% endif %} ({{ h.status | escape }})</li>
+{% for method in cov.doc.planned_list %}
+{% assign pg = site.pages | where: "title", method | first %}
+  <li>{% if pg %}<a href="{{ pg.url | relative_url }}">{{ method | escape }}</a>{% else %}{{ method | escape }}{% endif %}</li>
 {% endfor %}
 </ul>
 {% else %}
 <p>No planned pages.</p>
 {% endif %}
 </details>
+
+{% if include.group == nil or include.group == "methods" %}
+<details class="contribution-section" id="method-documentation-reviewed">
+<summary><strong>Reviewed ({{ cov.doc.reviewed_list | size }})</strong></summary>
+
+{% if cov.doc.reviewed_list.size > 0 %}
+<ul class="contribution-list" style="font-size:0.85em;">
+{% for method in cov.doc.reviewed_list %}
+{% assign pg = site.pages | where: "title", method | first %}
+  <li>{% if pg %}<a href="{{ pg.url | relative_url }}">{{ method | escape }}</a>{% else %}{{ method | escape }}{% endif %}</li>
+{% endfor %}
+</ul>
+{% else %}
+<p>No reviewed method pages yet.</p>
+{% endif %}
+</details>
+{% endif %}
 {% endif %}
 
-{% if include.group == nil or include.group == "practices" %}
+{% if include.group == nil or include.group == "all" or include.group == "practices" %}
 <h3 id="good-practices-pages">Good practices pages</h3>
-{% if include.group %}<p>See the Contributing section on <a href="{{ site.baseurl }}/contributing/#practices-examples">good practices</a>.</p>{% endif %}
+{% if include.group == "practices" %}<p>See the Contributing section on <a href="{{ site.baseurl }}/contributing/#practices-examples">good practices</a>.</p>{% endif %}
 
 <details class="contribution-section" id="good-practices-to-create">
 <summary><strong>To create ({{ cov.gp.todo_list | size }})</strong></summary>
@@ -111,6 +145,58 @@
 </ul>
 {% else %}
 <p>No planned pages.</p>
+{% endif %}
+</details>
+
+{% if include.group == nil or include.group == "practices" %}
+<details class="contribution-section" id="good-practices-reviewed">
+<summary><strong>Reviewed ({{ cov.gp.reviewed_list | size }})</strong></summary>
+{% if cov.gp.reviewed_list.size > 0 %}
+<ul class="contribution-list" style="font-size:0.85em;">
+{% assign practice_pages = site.pages | where: "layout", "baserefs" %}
+{% for name in cov.gp.reviewed_list %}
+{% assign pg = practice_pages | where: "practice_status_key", name | first %}
+{% unless pg %}{% assign pg = practice_pages | where: "title", name | first %}{% endunless %}
+  <li>{% if pg %}<a href="{{ pg.url | relative_url }}">{{ name | escape }}</a>{% else %}{{ name | escape }}{% endif %}</li>
+{% endfor %}
+</ul>
+{% else %}
+<p>No reviewed good-practice pages yet.</p>
+{% endif %}
+</details>
+{% endif %}
+{% endif %}
+
+{% if include.group == "reviewed" %}
+<h3 id="reviewed-method-pages">Method documentation pages</h3>
+<details class="contribution-section" id="method-documentation-reviewed">
+<summary><strong>Reviewed ({{ cov.doc.reviewed_list | size }})</strong></summary>
+{% if cov.doc.reviewed_list.size > 0 %}
+<ul class="contribution-list" style="font-size:0.85em;">
+{% for method in cov.doc.reviewed_list %}
+{% assign pg = site.pages | where: "title", method | first %}
+  <li>{% if pg %}<a href="{{ pg.url | relative_url }}">{{ method | escape }}</a>{% else %}{{ method | escape }}{% endif %}</li>
+{% endfor %}
+</ul>
+{% else %}
+<p>No reviewed method pages yet.</p>
+{% endif %}
+</details>
+
+<h3 id="reviewed-good-practices">Good practices pages</h3>
+<details class="contribution-section" id="good-practices-reviewed">
+<summary><strong>Reviewed ({{ cov.gp.reviewed_list | size }})</strong></summary>
+{% if cov.gp.reviewed_list.size > 0 %}
+<ul class="contribution-list" style="font-size:0.85em;">
+{% assign practice_pages = site.pages | where: "layout", "baserefs" %}
+{% for name in cov.gp.reviewed_list %}
+{% assign pg = practice_pages | where: "practice_status_key", name | first %}
+{% unless pg %}{% assign pg = practice_pages | where: "title", name | first %}{% endunless %}
+  <li>{% if pg %}<a href="{{ pg.url | relative_url }}">{{ name | escape }}</a>{% else %}{{ name | escape }}{% endif %}</li>
+{% endfor %}
+</ul>
+{% else %}
+<p>No reviewed good-practice pages yet.</p>
 {% endif %}
 </details>
 {% endif %}

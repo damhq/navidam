@@ -16,6 +16,17 @@ Each named assessor contributes at most one vote per method. A later
 assessment replaces their earlier one, and legacy duplicate votes are reduced
 to the newest assessment before consensus is calculated.
 
+Assessment issue PRs set the assessment status to `Complete`. After a method
+documentation PR is merged, `documentation-status.yml` opens a follow-up PR
+when a status change is needed: `Reviewed` requires an independent human
+approval of the final PR head; otherwise the proposed status is `To review`.
+The issue submitter is excluded as a reviewer for issue-generated PRs. Review
+and merge the follow-up PR to publish the change. The workflow fails rather
+than guessing if the page or its status changed again or its title was renamed.
+Repository Actions settings must allow GitHub Actions to create pull requests;
+the default branch remains protected by its ruleset. CI validates coverage
+status values and flags changed method pages for the follow-up process.
+
 `generate_method_pages.py` creates missing method pages from the TSV assessment data. Review its output before committing generated pages.
 
 ## Assessment TSV updates are automatic

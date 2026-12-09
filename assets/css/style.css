@@ -584,7 +584,8 @@
   color: #856404;
 }
 .label.doc-status-assigned,
-.label.doc-status-invited {
+.label.doc-status-invited,
+.label.doc-status-planned {
   background-color: #cce5ff;
   color: #004085;
 }

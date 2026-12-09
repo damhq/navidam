@@ -12,6 +12,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
@@ -22,6 +24,14 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.x"
+      - name: Install status-check dependencies
+        run: pip install pyyaml pytest
+      - name: Check coverage statuses
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python scripts/check_coverage_statuses.py
+      - name: Test contribution status handling
+        run: python -m pytest -q tests/test_contribution_statuses.py tests/test_assessment_consensus.py
       - name: Regenerate cleaned assessment data
         run: python scripts/clean_method_assessments.py
       - name: Compute assessment consensus status

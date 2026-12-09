@@ -112,10 +112,10 @@ assert(practice_positions.none?(&:nil?) && practice_positions == practice_positi
        "Good-practice sections should be ordered to create, to review, then planned")
 {
   "methods.html" => {
-    ids: %w[method-assessments-to-review method-documentation-to-create method-documentation-to-review method-documentation-planned],
+    ids: %w[method-assessments-to-review method-assessments-complete method-documentation-to-create method-documentation-to-review method-documentation-planned method-documentation-reviewed],
     guides: { "assess-method" => "assessment", "document-method" => "documentation" }
   },
-  "practices.html" => { ids: practice_ids, guides: { "practices-examples" => "good practices" } }
+  "practices.html" => { ids: practice_ids + ["good-practices-reviewed"], guides: { "practices-examples" => "good practices" } }
 }.each do |filename, expected|
   html = File.read(File.join(site_dir, filename))
   index_main = html[%r{<main\b[^>]*>.*?</main>}m]
@@ -138,7 +138,7 @@ end
 practice_sections = {
   "To review" => "good-practices-to-review",
   "To do" => "good-practices-to-create",
-  "Invited" => "good-practices-planned"
+  "Planned" => "good-practices-planned"
 }
 practice_sections.each do |status, id|
   section = sections.find { |s| s.include?(%(id="#{id}")) }
@@ -159,4 +159,60 @@ review_section = sections.find { |s| s.include?('id="good-practices-to-review"')
   assert(review_section.include?(%(/contents/practices/#{path}/">#{CGI.escapeHTML(name)}</a>)),
          "Review list is missing the page link for #{name}")
 end
+planned_methods = sections.find { |s| s.include?('id="method-documentation-planned"') }
+assert(planned_methods && !planned_methods.match?(/\<\/a\> \((?:Assigned|Invited|Planned)\)/),
+       "Planned method pages should not display an assignment status after the method name")
+method_rows = CSV.read(File.join(__dir__, "../_data/DetectionAttribution methods - Method Assessment.tsv"),
+                       col_sep: "\t", encoding: "UTF-8").drop(3)
+{
+  "Method documentation pages" => [method_rows.drop(1), 4, 1],
+  "Good practices pages" => [panel_rows, 0, 2],
+  "Example pages" => [panel_rows, 7, 9]
+}.each do |heading, (rows, name_column, status_column)|
+  resources = rows.select { |row| row[name_column] && !row[name_column].strip.empty? }
+  count = resources.count { |row| row[status_column]&.strip == "Planned" }
+  percent = resources.empty? ? "" : "#{(count * 100.0 / resources.size).round(2)}%"
+  table_section = contributing[%r{<strong>#{Regexp.escape(heading)}</strong>(.*?)(?:<strong>|</table>)}m, 1]
+  planned_row = %r{<span class="label doc-status-planned">Planned</span>(?:</td>)?\s*<td>#{count}(?:</td>)?\s*<td>#{Regexp.escape(percent)}(?:</td>)?}
+  assert(table_section && table_section.match?(planned_row), "#{heading} has an incorrect Planned coverage count or percentage")
+end
+planned_method_names = method_rows.select { |row| row[4]&.strip && row[1]&.strip == "Planned" }
+                                  .map { |row| row[4].strip }.sort
+assert(planned_methods&.include?("(#{planned_method_names.size})"),
+       "Planned method-page list has an incorrect count")
+planned_method_names.each do |name|
+  assert(planned_methods.include?(CGI.escapeHTML(name)), "Planned method-page list is missing #{name}")
+end
+
+reviewed_method_names = method_rows
+                           .select { |row| row[4]&.strip && row[1]&.strip == "Reviewed" }
+                           .map { |row| row[4].strip }.sort
+complete_assessment_names = method_rows.select { |row| row[4]&.strip && row[5]&.strip == "Complete" }
+                                        .map { |row| row[4].strip }.sort
+reviewed_practice_names = panel_rows.select { |row| row[0]&.strip && row[2]&.strip == "Reviewed" }
+                                    .map { |row| row[0].strip }.sort
+complete_assessment_section = sections.find { |s| s.include?('id="method-assessments-complete"') }
+reviewed_method_section = sections.find { |s| s.include?('id="method-documentation-reviewed"') }
+reviewed_practice_section = sections.find { |s| s.include?('id="good-practices-reviewed"') }
+assert(complete_assessment_section&.include?("<summary><strong>Complete (#{complete_assessment_names.size})</strong></summary>"),
+       "Complete method assessments should be listed in Where help is needed")
+method_index = File.read(File.join(site_dir, "methods.html"))
+method_index_complete_section = method_index[%r{<details class="contribution-section" id="method-assessments-complete">.*?</details>}m]
+assert(complete_assessment_section == method_index_complete_section,
+       "Complete method assessments should be listed identically on the Methods index")
+complete_assessment_names.each do |name|
+  assert(complete_assessment_section.include?(CGI.escapeHTML(name)), "Complete assessment list is missing #{name}")
+end
+assert(reviewed_method_section&.include?("(#{reviewed_method_names.size})"),
+       "Reviewed method-page list has an incorrect count")
+assert(reviewed_practice_section&.include?("(#{reviewed_practice_names.size})"),
+       "Reviewed good-practice list has an incorrect count")
+reviewed_method_names.each { |name| assert(reviewed_method_section.include?(CGI.escapeHTML(name)), "Reviewed method list is missing #{name}") }
+reviewed_practice_names.each { |name| assert(reviewed_practice_section.include?(CGI.escapeHTML(name)), "Reviewed good-practice list is missing #{name}") }
+assert(contributing.index('id="reviewed-resources"') > contributing.index('id="where-help"'),
+       "Reviewed resources should follow Where help is needed")
+assert(!contributing.include?('id="method-assessments-reviewed"'),
+       "Reviewed resources should not include method assessment counts")
+assert(contributing.index('id="method-assessments-complete"') > contributing.index('id="method-assessments-to-review"'),
+       "Complete assessments should follow assessments To review in Where help is needed")
 assert(!example.include?('class="documentation-actions"'), "Example page should not have documentation actions")
