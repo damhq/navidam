@@ -35,7 +35,7 @@ NaviDAM is a collaborative decision-support platform designed to help users expl
 
 *Learn more about NaviDAM on the [About page]({{ site.baseurl }}/about).*
 
-<p style="text-align: right;"><em>Latest release: v2.1</em><br><a href="https://doi.org/10.5281/zenodo.23396723"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.23396723-blue?logo=doi&logoColor=white" alt="DOI: 10.5281/zenodo.23396723" width="205" height="20" style="vertical-align: middle;"></a></p>
+<p style="text-align: right;"><em>Latest release: v3.0</em><br><a href="https://doi.org/10.5281/zenodo.25007975"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25007975-blue?logo=doi&logoColor=white" alt="DOI: 10.5281/zenodo.25007975" width="205" height="20" style="vertical-align: middle;"></a></p>
 
 {: .important }
 Consult the [Good practices]({{ site.baseurl }}/practices) panel and **especially** the <a href="{{ site.baseurl }}/contents/practices/box1/" target="_blank" rel="noopener noreferrer">Beyond method selection page</a> for guidance on how to design a robust study and reach credible results.
@@ -49,7 +49,7 @@ Consult the [Good practices]({{ site.baseurl }}/practices) panel and **especiall
 Choose the [criteria]({{ site.baseurl }}/criteria) options that **best describe your project**. Criteria are adapted to each objective.
 
 {: .new-title }
-> Tips for reliable assessments
+> Tips for reliable evaluation
 > 
 > 1. Specify only what your study clearly requires; leave doubtful criteria on `Unsure`.
 > 2. Beyond about **8-12** criteria, extra ones rarely narrow the list but can wrongly exclude a suitable method.
