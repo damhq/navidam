@@ -54,18 +54,6 @@ def test_unchanged_vote_still_proposes_complete_for_automatic_assessment(monkeyp
     assert output[0][0] == "vote-recorded"
 
 
-def test_approval_requires_independent_human_on_final_revision():
-    pr = {"author": "github-actions[bot]", "submitter": "contributor", "head_sha": "final", "reviews": []}
-    def review(login, state="APPROVED", commit="final", kind="User"):
-        return {"login": login, "state": state, "commit_id": commit, "type": kind}
-    pr["reviews"] = [review("contributor"), review("bot", kind="Bot"), review("reviewer", commit="old")]
-    assert not docs.independent_approval(pr)
-    pr["reviews"].append(review("reviewer"))
-    assert docs.independent_approval(pr)
-    pr["reviews"].append(review("reviewer", state="DISMISSED"))
-    assert not docs.independent_approval(pr)
-
-
 def git(root, *args):
     return subprocess.run(["git", *args], cwd=root, check=True, capture_output=True, text=True).stdout.strip()
 
@@ -89,23 +77,30 @@ def doc_repo(tmp_path):
     git(tmp_path, "commit", "-qm", "Merged contribution")
     sha = git(tmp_path, "rev-parse", "HEAD")
     pr = {
-        "author": "author", "submitter": None, "head_sha": "head", "base_sha": base, "merge_sha": sha,
+        "author": "author", "head_sha": "head", "base_sha": base, "merge_sha": sha,
         "branch": "docs", "assessment_generated": False,
         "files": [{"filename": "contents/methods/example.md", "status": "modified"}],
-        "reviews": [],
     }
     return tmp_path, tsv, page, pr
 
 
-@pytest.mark.parametrize("approved,expected", [(True, "Reviewed"), (False, "To review")])
-def test_merged_page_proposes_status(doc_repo, approved, expected):
+def test_merged_page_proposes_to_review_even_when_approved(doc_repo):
     root, tsv, _page, pr = doc_repo
-    if approved:
-        pr["reviews"] = [{"login": "reviewer", "type": "User", "state": "APPROVED", "commit_id": "head"}]
+    pr["reviews"] = [{"login": "reviewer", "type": "User", "state": "APPROVED", "commit_id": "head"}]
     assert docs.update_statuses(pr, root)
     row = docs.parse_tsv(tsv.read_text(encoding="utf-8"))[2][0]
-    assert row["Doc status"] == expected
+    assert row["Doc status"] == "To review"
     assert row["Assessment status"] == "Complete"
+
+
+def test_existing_reviewed_status_is_left_for_maintainers(doc_repo):
+    root, tsv, _page, pr = doc_repo
+    tsv.write_text(tsv.read_text(encoding="utf-8").replace("Planned", "Reviewed"), encoding="utf-8")
+    git(root, "add", ".")
+    git(root, "commit", "-qm", "Manual review")
+    pr["merge_sha"] = git(root, "rev-parse", "HEAD")
+    assert not docs.update_statuses(pr, root)
+    assert docs.parse_tsv(tsv.read_text(encoding="utf-8"))[2][0]["Doc status"] == "Reviewed"
 
 
 def test_changed_page_since_merge_fails_instead_of_setting_stale_status(doc_repo):

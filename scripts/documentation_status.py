@@ -43,24 +43,6 @@ def index_methods(rows):
     return methods
 
 
-def independent_approval(pr):
-    excluded = {pr["author"].casefold()}
-    if pr.get("submitter"):
-        excluded.add(pr["submitter"].casefold())
-    latest = {}
-    for review in pr["reviews"]:
-        login = review["login"].casefold()
-        if review["state"] in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
-            latest[login] = review
-    return any(
-        login not in excluded
-        and review["state"] == "APPROVED"
-        and review["commit_id"] == pr["head_sha"]
-        and review["type"] != "Bot"
-        for login, review in latest.items()
-    )
-
-
 def method_title(text, label):
     match = re.match(r"\A---\r?\n(.*?)^---[ \t]*\r?$", text, re.MULTILINE | re.DOTALL)
     if not match:
@@ -89,7 +71,7 @@ def update_statuses(pr, root=ROOT):
         cwd=root, check=True, capture_output=True, text=True,
     ).stdout
     merged_methods = index_methods(parse_tsv(merged_text)[2])
-    status = "Reviewed" if independent_approval(pr) else "To review"
+    status = "To review"
     changed = False
 
     for item in pr["files"]:
@@ -129,7 +111,7 @@ def update_statuses(pr, root=ROOT):
             row["Method"] = title
             rows.append(row)
             methods[key] = row
-        if old_status != status:
+        if old_status not in ("Reviewed", status):
             row["Doc status"] = status
             changed = True
             print(f"{title}: {old_status or '(not tracked)'} -> {status}")

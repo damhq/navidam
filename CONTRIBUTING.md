@@ -127,7 +127,7 @@ Use the **Method documentation** issue template for both cases. Documentation fi
 - **Completion:** choose `Yes`, give the exact page title, and fill in only the sections to add. Placeholders are replaced on first contribution; later contributions are appended.
 - **Author:** the name is optional. If you leave it empty, the contribution is considered anonymous and credited as *Anonymous*.
 
-After a method-page PR is merged, a follow-up PR proposes **Reviewed** if an independent human approved the final revision; otherwise it proposes **To review**. For issue-generated PRs, the issue submitter cannot count as the independent reviewer. When a status change is needed, a maintainer must check that the page has not changed again and merge the follow-up PR before the status and coverage counts change. If the automation fails, check the GitHub Actions run and update the status manually.
+After a method-page PR is merged, a follow-up PR proposes **To review**. The **Reviewed** status is never set automatically: a maintainer sets it manually in the tracking table, and the automation leaves existing **Reviewed** statuses unchanged. When a status change is needed, a maintainer must check that the page has not changed again and merge the follow-up PR before the status and coverage counts change. If the automation fails, check the GitHub Actions run and update the status manually.
 
 💡 **Tips for good documentation:**
 - Follow the standard page structure: *Description & principle*, *Major variants*, *Reference articles* (method + research applications), *Implementation* (Python / R), and the *Assessment table*.
