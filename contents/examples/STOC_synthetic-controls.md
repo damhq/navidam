@@ -77,13 +77,13 @@ It is on this type of bird abundance curves that we will test later in the [attr
 
 ## Annual land cover products | GLC_FCS30D
 
-The annual land cover data products originate from {% cite zhang2024  --style _bibliography/narrative %}. It has a 30-meter resolution as based on Landsat imagery, 35 land-cover categoties spanning from 1985 to 2022 (every 5 years before 2000, annual after), see [Figure 5](#fig3). The tiles were downloaded from the project's [Zenodo](https://doi.org/10.5281/zenodo.8239305) and merged as annual mosaics over France using GDAL command lines.
+The annual land cover data products originate from {% cite zhang2024glc_fcs30d  --style _bibliography/narrative %}. It has a 30-meter resolution as based on Landsat imagery, 35 land-cover categoties spanning from 1985 to 2022 (every 5 years before 2000, annual after), see [Figure 5](#fig3). The tiles were downloaded from the project's [Zenodo](https://doi.org/10.5281/zenodo.8239305) and merged as annual mosaics over France using GDAL command lines.
 
 ![]({{ site.baseurl }}/assets/images/GLC_figure.png){: width="100%" }
 <div style="text-align:center; font-style:normal;">
   <a id="fig3"></a>
   <a href="#fig3"><strong>Figure 5</strong></a>: The overview of the GLC_FCS30D dataset during 1985 to 2022.
-  <em>Source:</em> {% cite liu2023 --style _bibliography/narrative %}
+  <em>Source:</em> {% cite liu2023glc_fcs30d --style _bibliography/narrative %}
 </div>
 
 
@@ -123,7 +123,7 @@ The objective of this work is twofold:
 
 # Detection of abrupt landscape changes
 
-- Using [PyLandStats](https://pylandstats.readthedocs.io/en/latest/#) {% cite bosch2019 %}, we computed landscape metrics on the successive land cover annual squares as depicted [Figure 7](#fig5). For the list of available metrics, see PylandStats publication's [Table S1](https://doi.org/10.1371/journal.pone.0225734.s002). We also relied on their user-friendly [notebooks](https://github.com/martibosch/pylandstats-notebooks/tree/main/notebooks) for easy implementation. The R equivalent package is [landscapemetrics](https://r-spatialecology.github.io/landscapemetrics/).
+- Using [PyLandStats](https://pylandstats.readthedocs.io/en/latest/#) {% cite bosch2019pylandstats %}, we computed landscape metrics on the successive land cover annual squares as depicted [Figure 7](#fig5). For the list of available metrics, see PylandStats publication's [Table S1](https://doi.org/10.1371/journal.pone.0225734.s002). We also relied on their user-friendly [notebooks](https://github.com/martibosch/pylandstats-notebooks/tree/main/notebooks) for easy implementation. The R equivalent package is [landscapemetrics](https://r-spatialecology.github.io/landscapemetrics/).
 
 
 - Then, we tested several landscape metrics assumed to be ecologically relevant for bird populations (e.g. according to the [forest edge effect](https://en.wikipedia.org/wiki/Edge_effects)): `["proportion_of_landscape", "number_of_patches", "largest_patch_index", "total_edge", "landscape_shape_index", "contagion", "shannon_diversity_index"]`.
