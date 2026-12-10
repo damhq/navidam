@@ -1,16 +1,19 @@
 ---
 layout: method
 title: "Generalized Dissimilarity Models (GDMs)"
-parent: "Alternative paradigms"
+parent: "Linear regressions & extensions"
+grand_parent: "Ecology-guided Modelling"
 date: 2025-11-19
 author: Pierre Gaüzère, CNRS
 ---
 <!-- This file was auto-generated from _data/Attribution methods - Method Assessment.tsv -->
 
-{% if page.category_note != '' %}
+<!-- category-note:start -->
+
 {: .note }
-This method also belongs to [Ecology-guided Modelling]({{ site.baseurl }}/ecology-guided).
-{% endif %}
+This method also belongs to [Alternative paradigms]({{ site.baseurl }}/alternative).
+
+<!-- category-note:end -->
 
 ## Table of Contents
 {: .no_toc .text-delta }

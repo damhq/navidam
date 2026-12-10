@@ -61,6 +61,16 @@ method_pages.each do |path|
   assert_documentation_actions(File.read(path), "https://damhq.github.io/navidam/contributing/#document-method", path)
 end
 
+method_nav = File.read(File.join(site_dir, "methods.html"))[%r{<nav aria-label="Main" id="site-nav".*?</nav>}m]
+assert(method_nav, "Methods page is missing its sidebar")
+{
+  "/contents/methods/ecology-guided/linear_regressions/generalized-dissimilarity-models-gdms/" => "Generalized Dissimilarity Models",
+  "/contents/methods/detection/linear_regressions/autoregressive-state-space-models/" => "Autoregressive state-space models",
+  "/contents/methods/alternative/intermediate_confounding/modified-treatment-policies/" => "Modified Treatment Policies"
+}.each do |url, name|
+  assert(method_nav.scan(%(href="#{url}")).size == 1, "#{name} should appear once in the sidebar")
+end
+
 matrix_page = File.read(File.join(site_dir, "contents/methods/quasi-exps/matrix-completion/index.html"))
 matrix_resources = matrix_page[%r{<div class="used-resources-section">.*?</div>}m]
 matrix_table_index = matrix_page.index('id="assessment-table"')
