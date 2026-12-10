@@ -61,6 +61,34 @@ method_pages.each do |path|
   assert_documentation_actions(File.read(path), "https://damhq.github.io/navidam/contributing/#document-method", path)
 end
 
+method_nav = File.read(File.join(site_dir, "methods.html"))[%r{<nav aria-label="Main" id="site-nav".*?</nav>}m]
+assert(method_nav, "Methods page is missing its sidebar")
+{
+  "/contents/methods/ecology-guided/linear_regressions/generalized-dissimilarity-models-gdms/" => "Generalized Dissimilarity Models",
+  "/contents/methods/detection/linear_regressions/autoregressive-state-space-models/" => "Autoregressive state-space models",
+  "/contents/methods/alternative/intermediate_confounding/modified-treatment-policies/" => "Modified Treatment Policies"
+}.each do |url, name|
+  assert(method_nav.scan(%(href="#{url}")).size == 1, "#{name} should appear once in the sidebar")
+end
+
+matrix_page = File.read(File.join(site_dir, "contents/methods/quasi-exps/matrix-completion/index.html"))
+matrix_resources = matrix_page[%r{<div class="used-resources-section">.*?</div>}m]
+matrix_table_index = matrix_page.index('id="assessment-table"')
+assert(matrix_resources && matrix_table_index && matrix_table_index < matrix_page.index(matrix_resources),
+       "Matrix completion is missing its resources below the assessment table")
+assert(matrix_resources.include?(%q{href="https://www.tandfonline.com/doi/full/10.1080/01621459.2021.1891924"}) &&
+       matrix_resources.include?("Matrix Completion Methods for Causal Panel Data Models"),
+       "Matrix completion is missing its linked assessment resource")
+assert(!matrix_resources.include?("tigramite PCMCI documentation"),
+       "Matrix completion should not display PCMCI resources")
+
+pcmci_page = File.read(File.join(site_dir, "contents/methods/discovery/constraint_based/pcmci/index.html"))
+pcmci_resources = pcmci_page[%r{<div class="used-resources-section">.*?</div>}m]
+assert(pcmci_resources && pcmci_resources.include?("tigramite PCMCI documentation"),
+       "PCMCI is missing its assessment resources")
+assert(!pcmci_resources.include?("Matrix Completion Methods for Causal Panel Data Models"),
+       "PCMCI should not display Matrix completion resources")
+
 panel_rows = CSV.read(File.join(__dir__, "../_data/DetectionAttribution methods - Good practices _ Examples Panels.tsv"),
                       col_sep: "\t", encoding: "UTF-8").drop(2)
 {

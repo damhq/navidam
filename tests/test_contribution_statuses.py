@@ -1,4 +1,5 @@
 import csv
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -11,6 +12,41 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import check_coverage_statuses as checks
 import documentation_status as docs
 import process_method_assessment_issue as assessments
+
+
+def test_method_page_generation_preserves_reconciled_pages(tmp_path):
+    scripts = tmp_path / "scripts"
+    data = tmp_path / "_data"
+    scripts.mkdir()
+    data.mkdir()
+    for name in ("generate_method_pages.py", "tsv_clean.py"):
+        shutil.copy2(ROOT / "scripts" / name, scripts / name)
+    shutil.copy2(ROOT / "_data/cat_dicts.json", data / "cat_dicts.json")
+    tsv = ROOT / "_data/DetectionAttribution methods - Method Assessment.tsv"
+    lines = tsv.read_text(encoding="utf-8").splitlines(keepends=True)
+    paths = {
+        "Generalized Dissimilarity Models (GDMs)": "ecology-guided/linear_regressions/generalized-dissimilarity-models-gdms.md",
+        "Modified Treatment Policies": "alternative/intermediate_confounding/modified-treatment-policies.md",
+        "Autoregressive state-space models": "detection/linear_regressions/autoregressive-state-space-models.md",
+    }
+    rows = [line for line in lines[4:] if len(line.split("\t")) > 4 and line.split("\t")[4] in paths]
+    assert len(rows) == len(paths)
+    (data / tsv.name).write_text("".join(lines[:4] + rows), encoding="utf-8")
+    pages = tmp_path / "contents/methods"
+    original = {}
+    for title, relative in paths.items():
+        src = ROOT / "contents/methods" / relative
+        dest = pages / relative
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dest)
+        original[title] = dest.read_text(encoding="utf-8")
+
+    for _ in range(2):
+        subprocess.run([sys.executable, str(scripts / "generate_method_pages.py")], cwd=tmp_path, check=True)
+        for title, relative in paths.items():
+            matches = [p for p in pages.rglob("*.md") if f'title: "{title}"' in p.read_text(encoding="utf-8")]
+            assert matches == [pages / relative]
+            assert matches[0].read_text(encoding="utf-8") == original[title]
 
 
 @pytest.mark.parametrize("existing", [None, "To review", "Complete"])

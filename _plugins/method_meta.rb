@@ -54,21 +54,19 @@ module NaviDAM
       end
 
       begin
-        res_path = File.join(source, "_data", RAW_RESOURCES)
-        if File.exist?(res_path)
-          rows = CSV.read(res_path, col_sep: "\t", headers: true, encoding: "UTF-8")
-          rows.each do |row|
-            h = row.to_h
-            method = (h["Method"] || "").strip
-            next if method.empty?
+        res_path = File.join(source, "scripts", "AI-assisted_assessment", RAW_RESOURCES)
+        rows = CSV.read(res_path, col_sep: "\t", headers: true, encoding: "UTF-8")
+        rows.each do |row|
+          h = row.to_h
+          method = (h["Method"] || "").strip
+          next if method.empty?
 
-            resources[method] ||= []
-            resources[method] << {
-              "resource" => (h["Resource"] || "").strip,
-              "url" => (h["URL"] || "").strip,
-              "use" => (h["Use"] || "").strip
-            }
-          end
+          resources[method] ||= []
+          resources[method] << {
+            "resource" => (h["Resource"] || "").strip,
+            "url" => (h["URL"] || "").strip,
+            "use" => (h["Use"] || "").strip
+          }
         end
       rescue StandardError => e
         Jekyll.logger.warn "NaviDAM meta:", "resources parse failed (#{e.message})"
